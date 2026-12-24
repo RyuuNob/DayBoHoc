@@ -223,20 +223,22 @@ function App({ start }) {
       h,
     )
   }
+  const currentBlocks = () => {
+    let d = live.current.lessons.find((l) => l.uid === live.current.active)
+    return d.pages[d.index].blocks
+  }
   const objects = (list, h = true) => modify({ blocks: list }, h)
   const patch = (fields, h = true, target = selected) => {
-    let d = live.current.lessons.find((l) => l.uid === live.current.active)
     objects(
-      d.pages[d.index].blocks.map((o) =>
-        o.id === target ? { ...o, ...fields } : o,
-      ),
+      currentBlocks().map((o) => (o.id === target ? { ...o, ...fields } : o)),
       h,
     )
   }
-  function clean() {
+  function clean(keepTool = false) {
+    drag.current = null
     select(null)
     edit(null)
-    choose('select')
+    if (!keepTool) choose('select')
     animate(null)
     pop('')
     point(null)
@@ -250,8 +252,8 @@ function App({ start }) {
     update(live.current)
     clean()
   }
-  function add(obj, editing = false) {
-    clean()
+  function add(obj, editing = false, history = true) {
+    clean(editing)
     if (obj.w) {
       obj = {
         ...obj,
@@ -260,16 +262,16 @@ function App({ start }) {
         y: clamp(obj.y, 3, p.h - obj.h - 4),
       }
     }
-    objects([...blocks, obj])
+    objects([...currentBlocks(), obj], history)
     select(obj.id)
     if (editing) {
       edit(obj.id)
       choose(obj.type)
     }
   }
-  function erase(key = selected) {
-    objects(blocks.filter((o) => o.id !== key))
-    clean()
+  function erase(key = selected, keepTool = false) {
+    objects(currentBlocks().filter((o) => o.id !== key))
+    clean(keepTool)
   }
   function setPage(i) {
     clean()
@@ -295,6 +297,7 @@ function App({ start }) {
     mode,
     x = 72,
     y = Math.max(64, (area.current.scrollTop + 60) / sc),
+    history = true,
   ) => {
     add(
       (mode === 'math' ? math : txt)(
@@ -305,6 +308,7 @@ function App({ start }) {
         color,
       ),
       true,
+      history,
     )
   }
   function openEdit(o) {
@@ -312,7 +316,6 @@ function App({ start }) {
     if (['math', 'text'].includes(o.type)) {
       select(o.id)
       edit(o.id)
-      choose(o.type)
       record()
     } else if (o.type === 'cover') erase(o.id)
     else {
@@ -329,6 +332,15 @@ function App({ start }) {
       }
     }
   }
+  function finishEdit() {
+    if (draft && !draft.s.trim()) {
+      objects(
+        currentBlocks().filter((v) => v.id !== editing),
+        false,
+      )
+    }
+    clean(true)
+  }
   function pick(k) {
     if (k === 'image') {
       file.current.click()
@@ -337,6 +349,12 @@ function App({ start }) {
     if (k === 'shapes') {
       openPanel('Hình học')
       return
+    }
+    if (draft && !draft.s.trim()) {
+      objects(
+        currentBlocks().filter((v) => v.id !== editing),
+        false,
+      )
     }
     clean()
     choose(k)
@@ -546,24 +564,39 @@ function App({ start }) {
       objects([...blocks, obj])
       return
     }
+    if (tool === 'text' || tool === 'math') {
+      if (editing) {
+        if (o?.id === editing) return input.current?.focus()
+        const empty = !draft?.s.trim()
+        if (empty) {
+          objects(
+            currentBlocks().filter((v) => v.id !== editing),
+            false,
+          )
+        }
+        pencil(tool, x, y, !empty)
+        return
+      }
+      pencil(tool, x, y)
+      return
+    }
+    if (tool !== 'select') return
     if (editing && editing !== o?.id) {
       if (!draft?.s.trim())
         objects(
-          blocks.filter((v) => v.id !== editing),
+          currentBlocks().filter((v) => v.id !== editing),
           false,
         )
       clean()
       return
     }
     if (!o || o.background) {
-      if (['text', 'math'].includes(tool)) pencil(tool, x, y)
-      else clean()
+      clean()
       return
     }
     if (o.id === editing) return input.current?.focus()
     select(o.id)
     edit(null)
-    choose('select')
     const el = stage.current.querySelector('[data-obj="' + o.id + '"]')
     drag.current = {
       o,
@@ -772,10 +805,9 @@ function App({ start }) {
         if (modal) dialog('')
         else if (menu) pop('')
         else if (focus) hide(false)
-        else if (editing || selected || tool !== 'select') {
-          if (draft && !draft.s.trim()) erase()
-          else clean()
-        } else show('')
+        else if (editing) finishEdit()
+        else if (selected || tool !== 'select') clean()
+        else show('')
         return
       }
       if (modal) return
@@ -791,8 +823,9 @@ function App({ start }) {
       ) {
         if (draft) {
           if (!draft.s.trim()) {
-            patch({ type: draft.type === 'math' ? 'text' : 'math' })
-            choose(draft.type === 'math' ? 'text' : 'math')
+            const nextType = draft.type === 'math' ? 'text' : 'math'
+            patch({ type: nextType })
+            if (tool !== 'select') choose(nextType)
           } else {
             let el = stage.current.querySelector(
               '[data-obj="' + draft.id + '"]',
@@ -1343,7 +1376,8 @@ function App({ start }) {
                 <Sheet
                   p={p}
                   scale={sc}
-                  {...{ selected, down, openEdit, laser }}
+                  {...{ selected, down, openEdit, laser, tool }}
+                  edit={editing}
                   stageRef={stage}
                   custom={db.custom}
                 />
@@ -1385,7 +1419,7 @@ function App({ start }) {
                             let pos = el.selectionStart + m + 1
                             el.setSelectionRange(pos, pos)
                           } else {
-                            clean()
+                            finishEdit()
                           }
                         }
                       }}
@@ -1444,14 +1478,14 @@ function App({ start }) {
                   <Btn
                     icon={Trash2}
                     name="Xóa đối tượng"
-                    onClick={() => erase()}
+                    onClick={() => erase(selected, tool !== 'select')}
                   />
                   <Btn
                     icon={Check}
                     name="Hoàn tất"
                     active
                     onClick={() => {
-                      if (draft && !draft.s.trim()) erase()
+                      if (draft) finishEdit()
                       else clean()
                     }}
                   />

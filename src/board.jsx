@@ -217,7 +217,9 @@ export function Sheet({
   laser,
   openEdit,
   stageRef,
+  tool = 'select',
 }) {
+  const canMove = Boolean(down && tool === 'select')
   return (
     <div
       style={{
@@ -238,7 +240,7 @@ export function Sheet({
             key={b.id}
             data-obj={b.id}
             onPointerDown={(e) => down?.(e, b)}
-            onDoubleClick={(e) => openEdit?.(b, e)}
+            onDoubleClick={(e) => canMove && openEdit?.(b, e)}
             className={
               'obj ' +
               b.type +
@@ -260,9 +262,9 @@ export function Sheet({
             <Block
               b={b}
               custom={custom}
-              handle={down ? (e, i) => down(e, b, 'pt', i) : null}
+              handle={canMove ? (e, i) => down(e, b, 'pt', i) : null}
             />
-            {selected === b.id && (
+            {selected === b.id && canMove && edit !== b.id && (
               <i
                 className="resize"
                 onPointerDown={(e) => down(e, b, 'resize')}

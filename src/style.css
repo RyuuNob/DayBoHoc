@@ -592,7 +592,9 @@ main {
   cursor: move;
 }
 .mode-text,
-.mode-math {
+.mode-math,
+.mode-text .obj,
+.mode-math .obj {
   cursor: text;
 }
 .mode-pen,
