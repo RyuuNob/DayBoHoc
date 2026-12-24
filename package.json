@@ -1,0 +1,35 @@
+{
+  "name": "daybohoc",
+  "version": "1.0.0",
+  "description": "Bảng giảng Toán và Vật lý THPT trên trình duyệt",
+  "scripts": {
+    "test": "node tests/check.mjs && node tests/pages.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "prebuild": "node scripts/assets.mjs",
+    "predev": "node scripts/assets.mjs",
+    "postbuild": "node scripts/offline.mjs",
+    "preview": "vite preview"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@tesseract.js-data/vie": "^1.0.0",
+    "idb-keyval": "^6.3.0",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.96.0",
+    "mathjs": "^15.3.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "jspdf": "^4.2.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}

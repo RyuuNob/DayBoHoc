@@ -1,0 +1,9 @@
+node_modules/
+dist/
+scratch/
+public/ocr/
+public/pdf/
+public/NOTICE.txt
+.env*
+*.log
+.DS_Store
