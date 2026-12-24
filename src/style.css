@@ -1517,3 +1517,183 @@ kbd {
     border-color: transparent;
   }
 }
+
+/* Soft Eye-Friendly Dark Mode */
+body.dark,
+.dark {
+  --blue: #5b8ff9;
+  --border: #2a3446;
+  --muted: #94a3b8;
+  --soft: #22314f;
+  --ink-default: #e6edf7;
+  --svg-ink: #dce5f3;
+  --svg-muted: #8a9bb5;
+  --svg-grid: #29354a;
+  --svg-table-bg: #1a2130;
+  --svg-table-line: #5b6f8f;
+  color: #dde5f2;
+  background: #151a23;
+}
+.dark .top,
+.dark .sidebar,
+.dark .toolbar,
+.dark footer,
+.dark nav,
+.dark .panel,
+.dark .newdoc {
+  background: #171d28;
+  color: #dce5f3;
+}
+.dark .logo {
+  color: #e9eff9;
+}
+.dark .docname svg,
+.dark .paperMenu svg:last-child,
+.dark .save,
+.dark .save svg,
+.dark .tabs button,
+.dark .pageLabel button,
+.dark nav button,
+.dark footer,
+.dark .toolbar,
+.dark .toolbar .btn:first-child svg,
+.dark .btn {
+  color: #a9b8cf;
+}
+.dark .tabs button.active,
+.dark .current .pageLabel > button:first-child,
+.dark nav button.active {
+  color: #7aa7ff;
+}
+.dark button:not(:disabled):hover {
+  background: #232c3d;
+  color: #82adff;
+}
+.dark .btn.on,
+.dark .btn.on:hover,
+.dark .soft {
+  background: #243554;
+  color: #86b0ff;
+}
+.dark .soft:not(:disabled):hover {
+  background: #2b3f63;
+}
+.dark .primary {
+  background: #3b71e8;
+  color: #f8fafc;
+}
+.dark .primary:not(:disabled):hover {
+  background: #4b80f2;
+  color: #ffffff;
+}
+.dark .addpage {
+  background: #1c2638;
+  border-color: #3a5280;
+  color: #82adff;
+}
+.dark .area,
+.dark.student {
+  background: #10141c;
+}
+.dark .area > div {
+  box-shadow:
+    0 4px 16px #0000004d,
+    0 0 0 1px #2b364a;
+}
+.dark .paper,
+.dark .mini {
+  background-color: #1c2331;
+}
+.dark .bg0 {
+  background-image:
+    linear-gradient(#2b374c85 1px, transparent 1px),
+    linear-gradient(90deg, #2b374c85 1px, transparent 1px);
+}
+.dark .bg2 {
+  background-image: radial-gradient(#384660 1.5px, transparent 1.6px);
+}
+.dark .bg3 {
+  background-image: linear-gradient(#2b374c 1px, transparent 1px);
+}
+.dark .thumbBtn {
+  border-color: #2f3b50;
+}
+.dark .highlight:before {
+  background: #eab30838;
+}
+.dark .cover {
+  background: #243554;
+  color: #93b8ff;
+  border-color: #4f7be0;
+}
+.dark input:not([type='checkbox'], [type='color']),
+.dark select,
+.dark textarea {
+  background: #131924;
+  border-color: #303c52;
+  color: #e2eaf6;
+}
+.dark .popup,
+.dark .floating,
+.dark .modal,
+.dark .screenCalc {
+  background: #1b2230;
+  border-color: #2e3a4f;
+  color: #dde5f2;
+  box-shadow: 0 8px 30px #00000055;
+}
+.dark .choices button,
+.dark .rowbtn {
+  border-color: #2e3a4f;
+  background: #1c2434;
+  color: #dce5f3;
+}
+.dark .choices button.soft {
+  background: #243554;
+  border-color: #4a74cc;
+  color: #8ab4ff;
+}
+.dark .refitem small {
+  color: #94a3b8;
+}
+.dark .refitem code {
+  color: #7ca7ff;
+}
+.dark kbd {
+  background: #232d40;
+  color: #d6e2f5;
+}
+.dark .history kbd:last-child {
+  background: #26395c;
+  color: #8cb6ff;
+}
+.dark .toast {
+  background: #28354c;
+  color: #f1f5f9;
+  border-color: #3b4c6b;
+}
+.dark .multi:before {
+  background: #171d28;
+}
+.dark .pages,
+.dark .inside,
+.dark .area,
+.dark nav {
+  scrollbar-color: #34425a transparent;
+}
+@media print {
+  body.dark,
+  .dark {
+    --ink-default: #1d293f;
+    --svg-ink: #202c45;
+    --svg-muted: #8595aa;
+    --svg-grid: #dbe4f3;
+    --svg-table-bg: white;
+    --svg-table-line: #405070;
+    color: #202c43;
+    background: white;
+  }
+  .dark .paper {
+    background-color: white;
+  }
+}

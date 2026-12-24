@@ -93,6 +93,241 @@ export function useSize(ref) {
   }, [])
   return size
 }
+export const tablePresets = {
+  'Parabol (bậc 2)': {
+    xs: '-∞, 2, +∞',
+    showDeriv: false,
+    signs: '-, 0, +',
+    showY: true,
+    ys: '+∞, -1, +∞',
+    yLabel: 'y',
+    derivLabel: "y'",
+  },
+  'Hàm bậc 3': {
+    xs: '-∞, -1, 1, +∞',
+    showDeriv: true,
+    signs: '+, 0, -, 0, +',
+    showY: true,
+    ys: '-∞, 2, -2, +∞',
+    yLabel: 'y',
+    derivLabel: "y'",
+  },
+  'Hàm phân thức': {
+    xs: '-∞, 1, +∞',
+    showDeriv: true,
+    signs: '-, ||, -',
+    showY: true,
+    ys: '2, -∞|+∞, 2',
+    yLabel: 'y',
+    derivLabel: "y'",
+  },
+  'Bảng xét dấu': {
+    xs: '-∞, 1, 3, +∞',
+    showDeriv: true,
+    signs: '+, 0, -, 0, +',
+    showY: false,
+    ys: '',
+    yLabel: 'y',
+    derivLabel: 'f(x)',
+  },
+}
+export const variationTable = (preset = 'Hàm bậc 3') => ({
+  type: 'table',
+  id: id(),
+  x: 114,
+  y: 410,
+  w: 870,
+  h: preset === 'Bảng xét dấu' ? 165 : preset === 'Parabol (bậc 2)' ? 245 : 310,
+  ...tablePresets[preset],
+})
+const fmtSym = (s) =>
+  (s || '')
+    .trim()
+    .replaceAll('-vc', '−∞')
+    .replaceAll('+vc', '+∞')
+    .replaceAll('-oo', '−∞')
+    .replaceAll('+oo', '+∞')
+    .replaceAll('vc', '∞')
+    .replace(/(^|\s)-/g, '$1−')
+function VariationTable({ b }) {
+  const xs = (b.xs ?? '-∞, 2, +∞')
+    .split(',')
+    .map((s) => fmtSym(s))
+    .filter((s, i, a) => s || a.length === 1)
+  const n = Math.max(2, xs.length)
+  const showDeriv = !!b.showDeriv
+  const showY = b.showY !== false
+  const rawSigns = (b.signs ?? '-, 0, +').split(',').map((s) => fmtSym(s))
+  const ys = (b.ys ?? '+∞, -1, +∞').split(',').map((s) => fmtSym(s))
+  const W = 870,
+    col0 = 96,
+    rowX = 68,
+    rowD = showDeriv ? 68 : 0,
+    rowY = showY ? 174 : 0
+  const H = rowX + rowD + rowY
+  const padL = 56,
+    padR = 56
+  const xPos = (i) =>
+    col0 + padL + ((W - col0 - padL - padR) * i) / Math.max(1, n - 1)
+  const intervals = n - 1
+  const getIntervalSign = (i) => {
+    if (rawSigns.length >= 2 * intervals - 1) return rawSigns[i * 2] || '+'
+    return rawSigns[i] || (i % 2 === 0 ? '−' : '+')
+  }
+  const getPointMark = (i) => {
+    if (i <= 0 || i >= n - 1) return ''
+    if (rawSigns.length >= 2 * intervals - 1) return rawSigns[i * 2 - 1] || '0'
+    return '0'
+  }
+  const yTop = rowX + rowD + 44,
+    yBot = rowX + rowD + rowY - 26,
+    yMid = (yTop + yBot) / 2
+  const pointY = (i, side) => {
+    const val = ys[i] || ''
+    const leftSign = i > 0 ? getIntervalSign(i - 1) : ''
+    const rightSign = i < n - 1 ? getIntervalSign(i) : ''
+    const isUp = (s) => s.includes('+')
+    const isDown = (s) => s.includes('−') || s.includes('-')
+    if (side === 'left') return isUp(leftSign) ? yTop : isDown(leftSign) ? yBot : yMid
+    if (side === 'right') return isUp(rightSign) ? yBot : isDown(rightSign) ? yTop : yMid
+    if (i === 0) return isUp(rightSign) ? yBot : isDown(rightSign) ? yTop : yMid
+    if (i === n - 1) return isUp(leftSign) ? yTop : isDown(leftSign) ? yBot : yMid
+    if (isUp(leftSign) && isDown(rightSign)) return yTop
+    if (isDown(leftSign) && isUp(rightSign)) return yBot
+    if (val.includes('+∞')) return yTop
+    if (val.includes('−∞')) return yBot
+    return yMid
+  }
+  const arrow = (x1, y1, x2, y2, key) => {
+    const dx = x2 - x1,
+      dy = y2 - y1,
+      len = Math.hypot(dx, dy) || 1
+    const ux = dx / len,
+      uy = dy / len
+    const sx = x1 + ux * 34,
+      sy = y1 + uy * 24,
+      ex = x2 - ux * 34,
+      ey = y2 - uy * 24
+    const ang = (Math.atan2(ey - sy, ex - sx) * 180) / Math.PI
+    return (
+      <g key={key} stroke="#2466eb" fill="none" strokeWidth="3.6" strokeLinecap="round">
+        <line x1={sx} y1={sy} x2={ex} y2={ey} />
+        <path
+          transform={`translate(${ex} ${ey}) rotate(${ang})`}
+          d="M-14 -7L0 0 -14 7"
+          strokeLinejoin="round"
+        />
+      </g>
+    )
+  }
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%">
+      <rect
+        x="2"
+        y="2"
+        width={W - 4}
+        height={H - 4}
+        fill="var(--svg-table-bg, white)"
+        stroke="var(--svg-table-line, #405070)"
+        strokeWidth="3"
+      />
+      <path
+        d={`M2 ${rowX}H${W - 2}${showDeriv && showY ? `M2 ${rowX + rowD}H${W - 2}` : ''}M${col0} 2V${H - 2}`}
+        stroke="var(--svg-table-line, #405070)"
+        strokeWidth="3"
+      />
+      <g
+        fontFamily="KaTeX_Main"
+        fontSize="30"
+        fill="var(--svg-ink, #202c45)"
+        textAnchor="middle"
+      >
+        <text x={col0 / 2} y={44} fontStyle="italic">
+          x
+        </text>
+        {showDeriv && (
+          <text x={col0 / 2} y={rowX + 45} fontStyle="italic">
+            {b.derivLabel || "y'"}
+          </text>
+        )}
+        {showY && (
+          <text x={col0 / 2} y={rowX + rowD + rowY / 2 + 10} fontStyle="italic">
+            {b.yLabel || 'y'}
+          </text>
+        )}
+        {xs.map((val, i) => (
+          <text key={'x' + i} x={xPos(i)} y={45}>
+            {val}
+          </text>
+        ))}
+        {showDeriv &&
+          Array.from({ length: intervals }, (_, i) => (
+            <text
+              key={'s' + i}
+              x={(xPos(i) + xPos(i + 1)) / 2}
+              y={rowX + 45}
+              fontSize="32"
+            >
+              {getIntervalSign(i)}
+            </text>
+          ))}
+        {showDeriv &&
+          xs.map((_, i) => {
+            const mark = getPointMark(i)
+            if (!mark) return null
+            if (mark === '||') {
+              const xp = xPos(i)
+              return (
+                <g key={'m' + i} stroke="var(--svg-table-line, #405070)" strokeWidth="2.4">
+                  <line x1={xp - 4} y1={rowX} x2={xp - 4} y2={H - 2} />
+                  <line x1={xp + 4} y1={rowX} x2={xp + 4} y2={H - 2} />
+                </g>
+              )
+            }
+            return (
+              <text key={'m' + i} x={xPos(i)} y={rowX + 45}>
+                {mark}
+              </text>
+            )
+          })}
+        {showY &&
+          xs.map((_, i) => {
+            const val = ys[i] || ''
+            const mark = getPointMark(i)
+            const xp = xPos(i)
+            if (mark === '||' && val.includes('|')) {
+              const [lv, rv] = val.split('|').map((s) => s.trim())
+              return (
+                <g key={'y' + i}>
+                  <text x={xp - 34} y={pointY(i, 'left') + 8} fontSize="26">
+                    {lv}
+                  </text>
+                  <text x={xp + 34} y={pointY(i, 'right') + 8} fontSize="26">
+                    {rv}
+                  </text>
+                </g>
+              )
+            }
+            return (
+              <text key={'y' + i} x={xp} y={pointY(i) + 8}>
+                {val}
+              </text>
+            )
+          })}
+      </g>
+      {showY &&
+        Array.from({ length: intervals }, (_, i) => {
+          const leftMark = getPointMark(i),
+            rightMark = getPointMark(i + 1)
+          const y1 = leftMark === '||' ? pointY(i, 'right') : pointY(i)
+          const y2 = rightMark === '||' ? pointY(i + 1, 'left') : pointY(i + 1)
+          const x1 = leftMark === '||' ? xPos(i) + 28 : xPos(i)
+          const x2 = rightMark === '||' ? xPos(i + 1) - 28 : xPos(i + 1)
+          return arrow(x1, y1, x2, y2, 'ar' + i)
+        })}
+    </svg>
+  )
+}
 export function Block({ b, custom, handle }) {
   switch (b.type) {
     case 'math':
@@ -148,7 +383,9 @@ export function Block({ b, custom, handle }) {
           <polyline
             points={b.path.join(' ')}
             fill="none"
-            stroke={b.color}
+            stroke={
+              b.color === colors[0] ? 'var(--ink-default, #1d293f)' : b.color
+            }
             strokeWidth={b.stroke}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -159,52 +396,7 @@ export function Block({ b, custom, handle }) {
     case 'cover':
       return <div className="cover">•••</div>
     case 'table':
-      return (
-        <svg viewBox="0 0 870 245" width="100%" height="100%">
-          <rect
-            x="2"
-            y="2"
-            width="866"
-            height="240"
-            fill="white"
-            stroke="#405070"
-            strokeWidth="3"
-          />
-          <path d="M2 70H868M96 2V242" stroke="#405070" strokeWidth="3" />
-          <g fontFamily="KaTeX_Main" fontSize="34">
-            <text x="40" y="46">
-              x
-            </text>
-            <text x="40" y="160">
-              y
-            </text>
-            <text x="131" y="46">
-              −∞
-            </text>
-            <text x="470" y="46">
-              2
-            </text>
-            <text x="764" y="46">
-              +∞
-            </text>
-            <text x="131" y="119">
-              +∞
-            </text>
-            <text x="452" y="216">
-              −1
-            </text>
-            <text x="764" y="119">
-              +∞
-            </text>
-          </g>
-          <path
-            stroke="#2466eb"
-            fill="none"
-            strokeWidth="4"
-            d="M211 118L412 190l-22 2m22-2-15-17M522 190L730 117l-16 17m16-17-23-1"
-          />
-        </svg>
-      )
+      return <VariationTable b={b} />
   }
 }
 export function Sheet({
@@ -254,7 +446,8 @@ export function Sheet({
               width: b.w || 'max-content',
               height: b.h,
               fontSize: b.size,
-              color: b.color,
+              color:
+                b.color === colors[0] ? 'var(--ink-default, #1d293f)' : b.color,
               fontWeight: b.bold ? 700 : 400,
               maxWidth: b.type === 'text' ? 1120 - b.x : undefined,
             }}
@@ -313,7 +506,7 @@ export function Student() {
       Math.min(0, (side - n[1] * scale) / 2 - n[0] * scale),
     )
   return (
-    <div className="student">
+    <div className={'student' + (data?.theme === 'dark' ? ' dark' : '')}>
       <div className="project" ref={ref}>
         {data ? (
           <div

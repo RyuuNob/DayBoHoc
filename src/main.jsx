@@ -13,6 +13,8 @@ import {
   Download,
   MonitorPlay,
   Settings,
+  Moon,
+  Sun,
   MousePointer2,
   Type,
   PenLine,
@@ -120,6 +122,7 @@ const initial = () => {
     favs: [],
     counts: {},
     shortcuts,
+    theme: 'light',
   }
 }
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
@@ -325,6 +328,7 @@ function App({ start }) {
         solid: 'Hình học',
         sim: 'Mô phỏng',
         image: 'Tài liệu',
+        table: 'Đồ thị',
       }[o.type]
       if (n) {
         select(o.id)
@@ -432,6 +436,7 @@ function App({ start }) {
         p,
         custom: db.custom,
         calc: share ? calc : null,
+        theme: db.theme,
         view: view(),
       })
     broadcast()
@@ -448,7 +453,7 @@ function App({ start }) {
       window.removeEventListener('message', recv)
       el.removeEventListener('scroll', scroll)
     }
-  }, [running, p, calc, share, db.custom, sc, size])
+  }, [running, p, calc, share, db.custom, db.theme, sc, size])
   useEffect(() => {
     if (!running) return
     const h = setInterval(() => {
@@ -992,10 +997,17 @@ function App({ start }) {
     'Cú pháp': <Reference db={db} insert={insert} save={save} />,
     'Công thức': <Reference lib db={db} insert={insert} save={save} />,
   }
+  const dark = db.theme === 'dark'
+  const toggleTheme = () =>
+    save({ theme: dark ? 'light' : 'dark' }, false)
+  useEffect(() => {
+    document.body.classList.toggle('dark', dark)
+    return () => document.body.classList.remove('dark')
+  }, [dark])
   return (
     <>
       <div
-        className={'app ' + (focus ? 'focusing' : '')}
+        className={'app ' + (focus ? 'focusing ' : '') + (dark ? 'dark' : '')}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault()
@@ -1131,6 +1143,12 @@ function App({ start }) {
             <MonitorPlay />
             {running ? 'Dừng giảng' : 'Giảng dạy'}
           </button>
+          <Btn
+            icon={dark ? Sun : Moon}
+            name={dark ? 'Chế độ sáng' : 'Nền tối dịu mắt'}
+            active={dark}
+            onClick={toggleTheme}
+          />
           <Btn
             icon={Settings}
             name="Cài đặt"
@@ -1304,7 +1322,10 @@ function App({ start }) {
                   <button
                     key={c}
                     title={'Màu ' + c}
-                    style={{ '--ink': c }}
+                    style={{
+                      '--ink':
+                        dark && c === colors[0] ? '#e6edf7' : c,
+                    }}
                     className={c === color ? 'picked' : ''}
                     onClick={() => {
                       ink(c)
@@ -1629,6 +1650,15 @@ function App({ start }) {
               </div>
               {modal === 'Cài đặt' ? (
                 <>
+                  <h4>Giao diện</h4>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={dark}
+                      onChange={toggleTheme}
+                    />
+                    Nền tối dịu mắt (đồng bộ cả màn hình trình chiếu)
+                  </label>
                   <h4>Phím tắt</h4>
                   {Object.entries(db.shortcuts).map(([n, k]) => (
                     <label key={n} className="flex">
